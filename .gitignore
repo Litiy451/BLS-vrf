@@ -1,0 +1,23 @@
+# Build output
+target/
+*.class
+*.jar
+*.war
+
+# Logs and experiment output
+run-logs/
+load-tester/results/
+*.log
+
+# IDE and local environment
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated local listing
+SOURCE_CODE_LISTING.md
+diploma_comments.json

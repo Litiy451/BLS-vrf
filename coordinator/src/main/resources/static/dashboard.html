@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Threshold BLS VRF Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>Threshold BLS VRF Dashboard</h1>
+    <p>Управление узлами, пороговой сборкой, отказами и экспериментальными метриками</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-head">
+        <h2>1. Состояние VRF-узлов</h2>
+        <button id="refreshNodesBtn" class="btn" type="button">Refresh Nodes</button>
+      </div>
+      <div class="table-wrap">
+        <table id="nodesTable">
+          <thead>
+            <tr>
+              <th>nodeId</th>
+              <th>url</th>
+              <th>scheme</th>
+              <th>status</th>
+              <th>failed</th>
+              <th>delayMs</th>
+              <th>malicious</th>
+              <th>attackType</th>
+              <th>attackProbability</th>
+              <th>actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="nodesMessage" class="message"></p>
+    </section>
+
+    <section class="card">
+      <h2>2. Одиночный VRF-запрос</h2>
+      <form id="singleRequestForm" class="form-grid">
+        <label>
+          input
+          <input id="singleInput" type="text" value="demo-input" required />
+        </label>
+        <label>
+          mode
+          <select id="singleMode">
+            <option value="NORMAL">NORMAL</option>
+            <option value="RETRY">RETRY</option>
+            <option value="PARALLEL">PARALLEL</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary">Send request</button>
+      </form>
+      <pre id="singleResponse" class="output"></pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Мини-эксперимент</h2>
+      <form id="experimentForm" class="form-grid">
+        <label>
+          requestsCount
+          <input id="expRequests" type="number" min="1" max="5000" value="100" required />
+        </label>
+        <label>
+          concurrency
+          <input id="expConcurrency" type="number" min="1" max="200" value="10" required />
+        </label>
+        <label>
+          mode
+          <select id="expMode">
+            <option value="NORMAL">NORMAL</option>
+            <option value="RETRY">RETRY</option>
+            <option value="PARALLEL">PARALLEL</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary">Run experiment</button>
+      </form>
+      <p id="experimentProgress" class="message"></p>
+      <pre id="experimentSummary" class="output"></pre>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>4. Настройки модели</h2>
+        <button id="reloadSettingsBtn" class="btn" type="button">Reload Settings</button>
+      </div>
+      <form id="settingsForm" class="form-grid">
+        <label>
+          threshold
+          <input id="threshold" type="number" min="1" value="3" required />
+        </label>
+        <label>
+          requestDelayMs
+          <input id="requestDelayMs" type="number" min="0" value="0" required />
+        </label>
+        <label>
+          requestJitterMs
+          <input id="requestJitterMs" type="number" min="0" value="0" required />
+        </label>
+        <label>
+          networkDelayMs
+          <input id="networkDelayMs" type="number" min="0" value="0" required />
+        </label>
+        <label>
+          networkJitterMs
+          <input id="networkJitterMs" type="number" min="0" value="0" required />
+        </label>
+        <label>
+          perNodeOverheadMs
+          <input id="perNodeOverheadMs" type="number" min="0" value="0" required />
+        </label>
+        <label>
+          hashToCurveCostMs
+          <input id="hashToCurveCostMs" type="number" min="0" value="3" required />
+        </label>
+        <label>
+          scalarMultiplicationCostMs
+          <input id="scalarMultiplicationCostMs" type="number" min="0" value="7" required />
+        </label>
+        <label>
+          pairingCostMs
+          <input id="pairingCostMs" type="number" min="0" value="12" required />
+        </label>
+        <label>
+          g1AddCostMs
+          <input id="g1AddCostMs" type="number" min="0" value="1" required />
+        </label>
+        <label>
+          interpolationCostMs
+          <input id="interpolationCostMs" type="number" min="0" value="1" required />
+        </label>
+        <label>
+          verificationStrategy
+          <select id="verificationStrategy">
+            <option value="COMPARE">COMPARE</option>
+            <option value="INDIVIDUAL">INDIVIDUAL</option>
+            <option value="AGGREGATE">AGGREGATE</option>
+          </select>
+        </label>
+        <label>
+          retryFailureProbability
+          <input id="retryFailureProbability" type="number" min="0" max="1" step="0.01" value="0" required />
+        </label>
+        <button type="submit" class="btn btn-primary">Apply settings</button>
+      </form>
+      <p id="settingsMessage" class="message"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>5. Последние запросы</h2>
+        <div class="actions">
+          <button id="resetMetricsBtn" class="btn" type="button">Reset Metrics</button>
+        </div>
+      </div>
+      <p id="recentMessage" class="message"></p>
+      <div class="table-wrap">
+        <table id="recentTable">
+          <thead>
+            <tr>
+              <th>timestamp</th>
+              <th>mode</th>
+              <th>input</th>
+              <th>success</th>
+              <th>nodeId</th>
+              <th>latencyMs</th>
+              <th>cryptoComplexityMs</th>
+              <th>cryptoOps</th>
+              <th>verificationStrategy</th>
+              <th>threshold</th>
+              <th>shares</th>
+              <th>nodesContacted</th>
+              <th>bytes</th>
+              <th>individualProofBytes</th>
+              <th>aggregateProofBytes</th>
+              <th>errorType</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Summary метрик</h2>
+      </div>
+      <p id="summaryMessage" class="message"></p>
+      <pre id="summaryOutput" class="output"></pre>
+    </section>
+  </main>
+
+  <script src="/dashboard.js?v=20260614-3"></script>
+</body>
+</html>

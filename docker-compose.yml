@@ -1,0 +1,105 @@
+services:
+  vrf-node-1:
+    build:
+      context: ./vrf-node
+      dockerfile: Dockerfile
+    container_name: vrf-node-1
+    environment:
+      NODE_ID: node-1
+      VRF_SCHEME_NAME: BLS_VRF
+      VRF_SECRET_SEED: demo-secret-share-node-1
+      HASH_TO_CURVE_COST_MS: 3
+      SCALAR_MULTIPLICATION_COST_MS: 7
+      SERVER_PORT: 8081
+    ports:
+      - "8081:8081"
+    networks:
+      - vrf-net
+
+  vrf-node-2:
+    build:
+      context: ./vrf-node
+      dockerfile: Dockerfile
+    container_name: vrf-node-2
+    environment:
+      NODE_ID: node-2
+      VRF_SCHEME_NAME: BLS_VRF
+      VRF_SECRET_SEED: demo-secret-share-node-2
+      HASH_TO_CURVE_COST_MS: 3
+      SCALAR_MULTIPLICATION_COST_MS: 7
+      SERVER_PORT: 8081
+    ports:
+      - "8082:8081"
+    networks:
+      - vrf-net
+
+  vrf-node-3:
+    build:
+      context: ./vrf-node
+      dockerfile: Dockerfile
+    container_name: vrf-node-3
+    environment:
+      NODE_ID: node-3
+      VRF_SCHEME_NAME: BLS_VRF
+      VRF_SECRET_SEED: demo-secret-share-node-3
+      HASH_TO_CURVE_COST_MS: 3
+      SCALAR_MULTIPLICATION_COST_MS: 7
+      SERVER_PORT: 8081
+    ports:
+      - "8083:8081"
+    networks:
+      - vrf-net
+
+  vrf-node-4:
+    build:
+      context: ./vrf-node
+      dockerfile: Dockerfile
+    container_name: vrf-node-4
+    environment:
+      NODE_ID: node-4
+      VRF_SCHEME_NAME: BLS_VRF
+      VRF_SECRET_SEED: demo-secret-share-node-4
+      HASH_TO_CURVE_COST_MS: 3
+      SCALAR_MULTIPLICATION_COST_MS: 7
+      SERVER_PORT: 8081
+    ports:
+      - "8084:8081"
+    networks:
+      - vrf-net
+
+  coordinator:
+    build:
+      context: ./coordinator
+      dockerfile: Dockerfile
+    container_name: coordinator
+    depends_on:
+      - vrf-node-1
+      - vrf-node-2
+      - vrf-node-3
+      - vrf-node-4
+    environment:
+      SERVER_PORT: 8080
+      VRF_SCHEME_NAME: BLS_VRF
+      VRF_THRESHOLD: 3
+      HTTP_TIMEOUT_MS: 1000
+      REQUEST_DELAY_MS: 0
+      REQUEST_JITTER_MS: 0
+      NETWORK_DELAY_MS: 0
+      NETWORK_JITTER_MS: 0
+      PER_NODE_OVERHEAD_MS: 0
+      HASH_TO_CURVE_COST_MS: 3
+      SCALAR_MULTIPLICATION_COST_MS: 7
+      PAIRING_COST_MS: 12
+      G1_ADD_COST_MS: 1
+      INTERPOLATION_COST_MS: 1
+      VERIFICATION_STRATEGY: COMPARE
+      RETRY_FAILURE_PROBABILITY: 0.0
+      VRF_NODES: http://vrf-node-1:8081,http://vrf-node-2:8081,http://vrf-node-3:8081,http://vrf-node-4:8081
+    ports:
+      - "8080:8080"
+    networks:
+      - vrf-net
+
+networks:
+  vrf-net:
+    driver: bridge
